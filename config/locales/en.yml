@@ -1,0 +1,46 @@
+# I18n keys for redmine_cf_inheritance.
+#
+# All plugin-visible strings live under `cf_inheritance.*`.
+# validation.* and log.* keys are populated as reference (the code still uses
+# hardcoded Spanish strings internally — migration to `I18n.t` is deferred).
+# settings.* keys are consumed by the settings partial and controller.
+
+en:
+  cf_inheritance:
+    validation:
+      field_name_required: "field_name is required"
+      chain_empty: "chain cannot be empty"
+      unsupported_classes: "unsupported classes: %{classes}"
+      invalid_target: "invalid target: %{target} (Project cannot be a target)"
+      invalid_sources: "invalid sources for target %{target}: %{sources}"
+
+    log:
+      config_invalid_chain: "invalid chain field_name=%{field_name}: %{errors}"
+      config_yaml_load_error: "failed to read YAML %{path}: %{error}"
+      config_ui_load_error: "failed to read Setting.plugin_redmine_cf_inheritance: %{error}"
+      walker_ancestor_limit: "ancestor limit (%{limit}) reached from Issue#%{id}"
+      inheritor_skip_has_value: "skip: %{target} already has value in %{field_name}"
+      inheritor_skip_no_value: "no value to copy for %{field_name} in %{target}"
+      inheritor_copied: "copied %{field_name} from %{source} to %{target}"
+      inheritor_error: "error applying chain %{field_name} to %{target}: %{error}"
+
+    settings:
+      title: "Custom Field Inheritance"
+      effective_title: "Effective chains (merged)"
+      effective_hint: "Table above shows the chains currently in effect, after merging the YAML file and UI overrides. UI wins per field_name; `disabled: true` removes a chain from the effective list."
+      ui_chains_title: "Chains from UI"
+      ui_chains_hint: "Edit the YAML below and press Save. On save, these chains merge with (and override) the ones defined in config/cf_inheritance.yml."
+      yaml_label: "Chains YAML"
+      yaml_placeholder: "chains:\n  - field_name: \"Perfil\"\n    chain: [TimeEntry, Issue, Project]\n    overwrite: false\n"
+      yaml_help_html: "Format: top-level key <code>chains:</code> with a list. Each chain requires <code>field_name</code> (string) and <code>chain</code> (array of class names). Optional: <code>overwrite</code>, <code>only_on_create</code>, <code>field_id</code>, <code>disabled</code>. Supported classes: <code>TimeEntry</code>, <code>Issue</code>, <code>Project</code>."
+      field_name: "Field name"
+      chain: "Chain"
+      overwrite: "Overwrite"
+      only_on_create: "Only on create"
+      field_id: "Field id"
+      disabled: "Disabled"
+      source: "Source"
+      no_chains: "No chains configured."
+      reset_to_yaml: "Reset UI to YAML"
+      reset_confirm: "Clear all UI chains and fall back to the config/cf_inheritance.yml file?"
+      reset_notice: "UI chains cleared. Only YAML chains are now in effect."

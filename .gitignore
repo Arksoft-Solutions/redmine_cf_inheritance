@@ -1,0 +1,22 @@
+@'
+# Ruby / Rails
+*.gem
+*.rbc
+.bundle/
+log/*.log
+tmp/
+coverage/
+
+# Claude Code metadata local
+.claude/
+
+# Editores / IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+'@ | Set-Content -Encoding UTF8 .gitignore

@@ -1,0 +1,71 @@
+# Configuración base de chains de herencia de custom fields.
+#
+# Esta es la fuente "baseline": lo que se cargue desde la UI de Settings
+# (Administración → Plugins → Custom Field Inheritance) pisa a las chains
+# de acá por `field_name` durante el merge.
+#
+# Formato:
+#   chains:
+#     - field_name: "<nombre del CustomField>"    # obligatorio
+#       chain: [<ClaseTarget>, <ClaseFuente1>, <ClaseFuente2>, ...]
+#       overwrite: false        # opcional, default false (respeta valor manual)
+#       only_on_create: false   # opcional, default false (aplica también en updates)
+#       field_id: 157           # opcional, fija búsqueda por ID si el nombre es ambiguo
+#       disabled: false         # opcional, default false (apaga sin borrar)
+#
+# Unicidad: la clave es la tupla (field_name, target_class). Se permite repetir
+# field_name si los targets son distintos — útil para cubrir TimeEntry e Issue
+# con el mismo CF en una sola configuración (ver Ejemplo 6).
+#
+# Clases soportadas (v1): TimeEntry, Issue, Project.
+#
+# Combinaciones válidas (target → fuentes posibles):
+#   - TimeEntry → Issue, Project
+#   - Issue     → Issue (ancestros vía `parent`), Project
+#   - Project   → no puede ser target (un Project no hereda de nadie)
+#
+# ---------------------------------------------------------------------------
+# Ejemplos (descomentar y adaptar a tu instalación):
+#
+# Ejemplo 1 — caso original (Perfil en TimeEntry hereda del Issue):
+#   chains:
+#     - field_name: "Perfil"
+#       chain: [TimeEntry, Issue]
+#
+# Ejemplo 2 — cascada completa (TimeEntry → Issue → Project):
+#   chains:
+#     - field_name: "Perfil"
+#       chain: [TimeEntry, Issue, Project]
+#
+# Ejemplo 3 — herencia entre Issues + fallback al Project:
+#   chains:
+#     - field_name: "Perfil"
+#       chain: [Issue, Issue, Project]
+#
+# Ejemplo 4 — pisar siempre el valor manual (overwrite):
+#   chains:
+#     - field_name: "Etiqueta-corp"
+#       chain: [TimeEntry, Issue, Project]
+#       overwrite: true
+#
+# Ejemplo 5 — sólo en creación, con ancla por field_id:
+#   chains:
+#     - field_name: "Perfil"
+#       chain: [TimeEntry, Issue]
+#       only_on_create: true
+#       field_id: 157
+#
+# Ejemplo 6 — mismo campo, dos targets (TimeEntry y subtareas):
+#   chains:
+#     # Al guardar un TE, hereda Perfil del Issue o del Project.
+#     - field_name: "Perfil"
+#       chain: [TimeEntry, Issue, Project]
+#     # Al guardar un Issue (típicamente subtarea), hereda Perfil del padre
+#     # (ancestros) o del Project. Resuelve el campo "una vez" sobre la
+#     # subtarea, lo que deja a los TEs cargados después con un valor concreto
+#     # del que partir.
+#     - field_name: "Perfil"
+#       chain: [Issue, Issue, Project]
+# ---------------------------------------------------------------------------
+
+chains: []

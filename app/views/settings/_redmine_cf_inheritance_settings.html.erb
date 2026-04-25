@@ -1,0 +1,101 @@
+<%#
+  Partial del panel de settings del plugin redmine_cf_inheritance.
+
+  Lo renderiza Redmine core dentro del form del panel de plugins
+  (/admin/plugins/redmine_cf_inheritance). El form envuelve todo, así que NO
+  agregamos un <form> propio acá. Los inputs van bajo `settings[...]`.
+
+  Para la edición de chains usamos un textarea YAML (serialización simple y
+  honesta). El parsing del YAML ocurre server-side en CfInheritance::Config.
+-%>
+
+<%
+  # El cache se invalida acá para que la tabla "efectivas" refleje el último
+  # save. La admin de plugins es low-traffic, el costo es despreciable.
+  CfInheritance::Config.reset_cache!
+  effective_chains = CfInheritance::Config.load
+  yaml_text        = @settings['chains_yaml'].to_s
+-%>
+
+<fieldset class="box tabular">
+  <legend><%= l('cf_inheritance.settings.effective_title') %></legend>
+
+  <% if effective_chains.any? %>
+    <table class="list">
+      <thead>
+        <tr>
+          <th><%= l('cf_inheritance.settings.field_name') %></th>
+          <th><%= l('cf_inheritance.settings.chain') %></th>
+          <th><%= l('cf_inheritance.settings.overwrite') %></th>
+          <th><%= l('cf_inheritance.settings.only_on_create') %></th>
+          <th><%= l('cf_inheritance.settings.field_id') %></th>
+          <th><%= l('cf_inheritance.settings.source') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% effective_chains.each do |chain| %>
+          <tr>
+            <td><strong><%= h chain.field_name %></strong></td>
+            <td>
+              <% chain.chain.each_with_index do |klass, i| %>
+                <span class="tag"><%= klass %></span>
+                <%= '→' if i < chain.chain.size - 1 %>
+              <% end %>
+            </td>
+            <td><%= chain.overwrite      ? '✓' : '—' %></td>
+            <td><%= chain.only_on_create ? '✓' : '—' %></td>
+            <td><%= chain.field_id || '—' %></td>
+            <td>
+              <span class="badge badge-<%= chain.source %>">
+                <%= chain.source.to_s.upcase %>
+              </span>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p class="nodata"><%= l('cf_inheritance.settings.no_chains') %></p>
+  <% end %>
+
+  <p class="hint">
+    <%= l('cf_inheritance.settings.effective_hint') %>
+  </p>
+</fieldset>
+
+<fieldset class="box tabular">
+  <legend><%= l('cf_inheritance.settings.ui_chains_title') %></legend>
+
+  <p class="summary">
+    <%= l('cf_inheritance.settings.ui_chains_hint') %>
+  </p>
+
+  <p>
+    <label for="settings_chains_yaml" style="display:block; font-weight:bold;">
+      <%= l('cf_inheritance.settings.yaml_label') %>
+    </label>
+    <textarea id="settings_chains_yaml"
+              name="settings[chains_yaml]"
+              rows="14" cols="80"
+              style="font-family: monospace; width: 100%;"
+              placeholder="<%= l('cf_inheritance.settings.yaml_placeholder') %>"><%= h yaml_text %></textarea>
+  </p>
+
+  <p class="hint">
+    <%= l('cf_inheritance.settings.yaml_help_html').html_safe %>
+  </p>
+</fieldset>
+
+<%#
+  Link de reset: como el form del panel está envolviendo todo el partial,
+  no podemos usar button_to (anidaría <form>). Usamos link_to con method:post,
+  que bajo rails-ujs / turbo genera un request POST al controller propio.
+-%>
+<p class="cf-inheritance-reset">
+  <%= link_to l('cf_inheritance.settings.reset_to_yaml'),
+              { controller: 'cf_inheritance/settings', action: 'reset' },
+              method: :post,
+              data:   { turbo_method: :post,
+                        confirm: l('cf_inheritance.settings.reset_confirm') },
+              class:  'icon icon-cancel' %>
+</p>
